@@ -36,6 +36,8 @@ class CHyprBorderDecoration : public IHyprWindowDecoration {
     double                             borderExtent() const;
     void                               invalidateBorderSize();
 
+    CHyprColor                         currentColor() const;
+
   private:
     SBoxExtents                 m_extents;
     SBoxExtents                 m_reportedExtents;

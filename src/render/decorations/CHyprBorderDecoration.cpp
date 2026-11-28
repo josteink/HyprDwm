@@ -1,5 +1,6 @@
 #include "CHyprBorderDecoration.hpp"
 #include "BorderGeometry.hpp"
+#include "TitleBarLayout.hpp"
 #include "../../desktop/view/window/WindowGroupMembership.hpp"
 #include "../../desktop/view/window/WindowPresentation.hpp"
 #include "../../Compositor.hpp"
@@ -74,14 +75,21 @@ void CHyprBorderDecoration::draw(Render::CRenderContext& ctx, PHLMONITOR pMonito
     const auto                      OUTERROUND       = ROUNDINGBASE.expanded(borderSize - CORRECTIONOFFSET) * pMonitor->m_scale;
 
     CBorderPassElement::SBorderData data;
-    data.box           = windowBox;
-    data.grad1         = GRADIENT.current;
-    data.round         = ROUNDING;
-    data.outerRound    = OUTERROUND;
-    data.roundingPower = ROUNDINGPOWER;
-    data.a             = a;
-    data.borderSize    = borderSize;
-    data.window        = m_window;
+    data.box                 = windowBox;
+    data.grad1               = GRADIENT.current;
+    data.round               = ROUNDING;
+    data.outerRound          = OUTERROUND;
+    data.roundingPower       = ROUNDINGPOWER;
+    const int TITLEBARHEIGHT = m_window->presentation().titleBarHeight();
+    const int TITLEPANELH    = TITLEBARHEIGHT > 0 ? std::max(0, TITLEBARHEIGHT - TitleBar::SEPARATOR) : 0;
+
+    data.a          = a;
+    data.borderSize = borderSize;
+    data.bevelMode  = BORDER_BEVEL_FRAME;
+    // Grips run from the outer frame corner to the title panel's bottom, so include
+    // the frame thickness on top of the panel height, not the separator below it.
+    data.gripSize = TITLEPANELH > 0 ? TITLEPANELH + borderSize : 0;
+    data.window   = m_window;
 
     if (GRADIENT.transitioning) {
         data.hasGrad2 = true;
@@ -259,6 +267,10 @@ double CHyprBorderDecoration::borderExtent() const {
 
     const auto PMONITOR = m_window->m_monitor.lock();
     return Render::borderExtentInLogical(borderSize(), PMONITOR ? PMONITOR->m_scale : 1.F);
+}
+
+CHyprColor CHyprBorderDecoration::currentColor() const {
+    return m_gradient.currentFirstColor();
 }
 
 bool CHyprBorderDecoration::doesntWantBorders() const {
