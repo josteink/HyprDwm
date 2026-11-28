@@ -2164,6 +2164,12 @@ void CHyprOpenGLImpl::renderBorder(CRenderContext& ctx, const CBox& box, const C
     shader->setUniformFloat4(SHADER_RADIUS_OUTER, outerRound.topLeft, outerRound.topRight, outerRound.bottomRight, outerRound.bottomLeft);
     shader->setUniformFloat(SHADER_ROUNDING_POWER, data.roundingPower);
     shader->setUniformFloat(SHADER_THICK, scaledBorderSize);
+    static auto PBORDERBEVEL = CConfigValue<Config::BOOL>("decoration:border_bevel");
+    const float BEVELUNIT    = std::max(1.F, std::round(m_renderData.pMonitor->m_scale * ctx.m_data.renderModif.combinedScale()));
+    shader->setUniformInt(SHADER_BEVEL, *PBORDERBEVEL ? 1 : 0);
+    shader->setUniformInt(SHADER_BEVEL_MODE, data.bevelMode);
+    shader->setUniformFloat(SHADER_BEVEL_UNIT, BEVELUNIT);
+    shader->setUniformFloat(SHADER_GRIP_SIZE, data.gripSize > 0 ? std::round(data.gripSize * m_renderData.pMonitor->m_scale * ctx.m_data.renderModif.combinedScale()) : 0.F);
 
     glBindVertexArray(shader->getUniformLocation(SHADER_SHADER_VAO));
 
@@ -2257,6 +2263,12 @@ void CHyprOpenGLImpl::renderBorder(CRenderContext& ctx, const CBox& box, const C
     shader->setUniformFloat4(SHADER_RADIUS_OUTER, outerRound.topLeft, outerRound.topRight, outerRound.bottomRight, outerRound.bottomLeft);
     shader->setUniformFloat(SHADER_ROUNDING_POWER, data.roundingPower);
     shader->setUniformFloat(SHADER_THICK, scaledBorderSize);
+    static auto PBORDERBEVEL = CConfigValue<Config::BOOL>("decoration:border_bevel");
+    const float BEVELUNIT    = std::max(1.F, std::round(m_renderData.pMonitor->m_scale * ctx.m_data.renderModif.combinedScale()));
+    shader->setUniformInt(SHADER_BEVEL, *PBORDERBEVEL ? 1 : 0);
+    shader->setUniformInt(SHADER_BEVEL_MODE, data.bevelMode);
+    shader->setUniformFloat(SHADER_BEVEL_UNIT, BEVELUNIT);
+    shader->setUniformFloat(SHADER_GRIP_SIZE, data.gripSize > 0 ? std::round(data.gripSize * m_renderData.pMonitor->m_scale * ctx.m_data.renderModif.combinedScale()) : 0.F);
 
     glBindVertexArray(shader->getUniformLocation(SHADER_SHADER_VAO));
 

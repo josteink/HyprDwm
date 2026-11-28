@@ -22,6 +22,10 @@ uniform float gradientLerp;
 uniform vec4  gradientUV;
 uniform vec4  gradient2UV;
 uniform float alpha;
+uniform int   bevel;
+uniform float gripSize;
+uniform int   bevelMode;
+uniform float bevelUnit;
 
 uniform vec4  radius;
 uniform float roundingPower;
