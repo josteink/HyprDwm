@@ -3,6 +3,12 @@
 #include "../../config/shared/complex/ComplexDataTypes.hpp"
 #include "../../helpers/math/CornerRadii.hpp"
 
+enum eBorderBevelMode {
+    BORDER_BEVEL_LEGACY = 0,
+    BORDER_BEVEL_FRAME,
+    BORDER_BEVEL_PANEL,
+};
+
 class CBorderPassElement : public IPassElement {
   public:
     struct SBorderData {
@@ -13,6 +19,8 @@ class CBorderPassElement : public IPassElement {
         Math::SCornerRadii         round         = 0;
         int                        borderSize    = 1;
         Math::SCornerRadii         outerRound    = -1;
+        int                        gripSize      = 0;
+        int                        bevelMode     = BORDER_BEVEL_LEGACY;
         float                      roundingPower = 2.F;
         PHLWINDOWREF               window;
     };
