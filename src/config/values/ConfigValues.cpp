@@ -1,4 +1,5 @@
 #include "ConfigValues.hpp"
+#include "ForkValues.hpp"
 #include "config/shared/Types.hpp"
 #include "../shared/rounding/Rounding.hpp"
 
@@ -167,7 +168,7 @@ std::string Values::getAsJson() {
 std::vector<SP<IValue>> Values::getConfigValues() {
 #define MS makeConfigValue
 
-    return std::vector<SP<IValue>>{
+    std::vector<SP<IValue>> values = {
 
         /*
          * general:
@@ -866,4 +867,7 @@ std::vector<SP<IValue>> Values::getConfigValues() {
     };
 
 #undef MS
+
+    appendForkValues(values);
+    return values;
 }
