@@ -1,5 +1,40 @@
 # AGENTS.md
 
+## Building this fork (HyprDwm)
+
+This fork stages its protocol dependencies under `prefix/`. CMake resolves
+`hyprland-protocols` through pkg-config, so that path **must** be on
+`PKG_CONFIG_PATH` for both configure and build. If it is missing,
+`pkg_get_variable(hyprland-protocols pkgdatadir)` returns empty and the build
+dies in protocol generation with `Couldn't load proto` and paths like
+`/protocols/...`.
+
+Always export it first:
+
+```sh
+export PKG_CONFIG_PATH="$PWD/prefix/share/pkgconfig"
+```
+
+Then build:
+
+```sh
+# Release (default build type), builds into ./build
+make release
+
+# or drive CMake directly
+cmake -DCMAKE_BUILD_TYPE=Release -S . -B build
+cmake --build build --target Hyprland hyprland_gtests -j"$(nproc)"
+```
+
+Notes:
+
+- The default build type is `Release`; `make debug` configures `Debug` + tests.
+- `build/` is already configured for `Release` with `WITH_TESTS=ON`.
+- Sources are globbed (`CONFIGURE_DEPENDS`), so adding/removing `.cpp` files
+  needs no `CMakeLists.txt` edit.
+- If CMake prints `hyprland-protocols dependency set to ` (empty) or the build
+  fails with `Couldn't load proto`, `PKG_CONFIG_PATH` is missing.
+
 ## Review guidelines
 
 - Prioritize correctness, lack of regressions, performance, API stability, and code clarity and readability.
