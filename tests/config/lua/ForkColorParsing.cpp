@@ -34,8 +34,8 @@ namespace {
 // Fork-specific coverage for numeric and -1 colors in the Lua config parser.
 // Kept in its own file so upstream changes to ConfigValueTypes.cpp do not conflict.
 TEST(ConfigLuaValueTypes, colorAcceptsNumericForms) {
-    CLuaState      S;
-    const auto     L = S.get();
+    CLuaState       S;
+    const auto      L = S.get();
 
     CLuaConfigColor value(0);
 
