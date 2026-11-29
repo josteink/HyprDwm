@@ -7,7 +7,7 @@ CMAKE_GENERATE_CMD = cmake -Wno-unused-cli $(CMAKE_ARGS) -S . -B $(BUILDDIR)
 CMAKE_BUILD_CMD = cmake --build $(BUILDDIR) --config $(CMAKE_BUILD_TYPE) --target all -j`nproc 2>/dev/null || getconf NPROCESSORS_CONF`
 
 .DEFAULT: stub
-.PHONY: stub cmake cmake_smartbuild release debug nopch clean all install uninstall installheaders man asan format-check format-fix gtest hyprtest test
+.PHONY: stub cmake cmake_smartbuild dev release debug nopch clean all install uninstall installheaders man asan format-check format-fix gtest hyprtest test
 
 stub:
 	@echo "Do not run $(MAKE) directly without any arguments. Please refer to the wiki on how to compile Hyprland."
@@ -29,6 +29,14 @@ cmake_smartbuild: $(CMAKE_BUILDTYPE_FILE)
 	$(CMAKE_BUILD_CMD)
 
 release: cmake_smartbuild
+
+# Fork-local fast build: Ninja, Release, coverage disabled. Builds into ./build-ninja.
+dev: CMAKE_BUILD_TYPE := Release
+dev: PREFIX := $(CURDIR)/prefix
+dev: export PKG_CONFIG_PATH := $(CURDIR)/prefix/share/pkgconfig$(if $(PKG_CONFIG_PATH),:$(PKG_CONFIG_PATH))
+dev: CMAKE_ARGS += -G Ninja -DWITH_COVERAGE=OFF -DBUILD_TESTING=ON -DWITH_TESTS=ON
+dev: BUILDDIR := ./build-ninja
+dev: cmake_smartbuild
 
 debug: CMAKE_BUILD_TYPE := Debug
 debug: CMAKE_ARGS += -DTESTS=true
