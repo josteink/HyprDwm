@@ -9,7 +9,8 @@ This fork stages its protocol dependencies under `prefix/`. CMake resolves
 dies in protocol generation with `Couldn't load proto` and paths like
 `/protocols/...`.
 
-Always export it first:
+`make dev` sets this automatically. For `make release` or when driving CMake
+directly, export it first:
 
 ```sh
 export PKG_CONFIG_PATH="$PWD/prefix/share/pkgconfig"
@@ -18,7 +19,12 @@ export PKG_CONFIG_PATH="$PWD/prefix/share/pkgconfig"
 Then build:
 
 ```sh
-# Release (default build type), builds into ./build
+# Day-to-day development build (Ninja, coverage off), builds into ./build-ninja.
+# This is the default local build for this fork.
+make dev
+
+# Upstream-parity build (Unix Makefiles, coverage on), builds into ./build.
+# Use this to reproduce CI or upstream behaviour.
 make release
 
 # or drive CMake directly
@@ -28,6 +34,12 @@ cmake --build build --target Hyprland hyprland_gtests -j"$(nproc)"
 
 Notes:
 
+- `make dev` is the preferred local build: Ninja schedules parallel C++ work
+  better than Make, and disabling coverage instrumentation keeps rebuilds fast.
+  The resulting `./build-ninja/Hyprland` is a normal `Release` binary.
+- `make release` intentionally stays on the upstream Makefiles/coverage setup.
+  Upstream Hyprland dropped Ninja from its official build chain, so use
+  `make release` when you need CI/upstream parity.
 - The default build type is `Release`; `make debug` configures `Debug` + tests.
 - `build/` is already configured for `Release` with `WITH_TESTS=ON`.
 - Sources are globbed (`CONFIGURE_DEPENDS`), so adding/removing `.cpp` files
