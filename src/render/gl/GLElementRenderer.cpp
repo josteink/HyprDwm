@@ -61,7 +61,12 @@ void CGLElementRenderer::draw(CRenderContext& ctx, WP<CRectPassElement> element,
 
     if (m_data.color.a == 1.F || !m_data.blur)
         Render::GL::gl()->renderRect(ctx, m_data.box, m_data.color,
-                                     {.damage = &damage, .round = m_data.round, .roundingPower = m_data.roundingPower, .workspacePresentation = m_data.workspacePresentation});
+                                     {.damage                = &damage,
+                                      .round                 = m_data.round,
+                                      .roundingPower         = m_data.roundingPower,
+                                      .gradientTo            = m_data.gradientTo,
+                                      .gradientAngle         = m_data.gradientAngle,
+                                      .workspacePresentation = m_data.workspacePresentation});
     else
         Render::GL::gl()->renderRect(ctx, m_data.box, m_data.color,
                                      {.round                 = m_data.round,
@@ -71,6 +76,8 @@ void CGLElementRenderer::draw(CRenderContext& ctx, WP<CRectPassElement> element,
                                       .xray                  = m_data.xray,
                                       .blurPatternBox        = m_data.blurPatternBox,
                                       .blurOwner             = m_data.blurOwner,
+                                      .gradientTo            = m_data.gradientTo,
+                                      .gradientAngle         = m_data.gradientAngle,
                                       .workspacePresentation = m_data.workspacePresentation});
 };
 

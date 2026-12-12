@@ -3,6 +3,7 @@
 #include "../WindowRenderPresentation.hpp"
 #include "../../helpers/math/CornerRadii.hpp"
 #include <hyprutils/math/Region.hpp>
+#include <numbers>
 #include <optional>
 
 class CRectPassElement : public IPassElement {
@@ -17,6 +18,8 @@ class CRectPassElement : public IPassElement {
         std::optional<CBox>               blurPatternBox;
         PHLWINDOWREF                      blurOwner;
         CBox                              clipBox;
+        std::optional<CHyprColor>         gradientTo;
+        float                             gradientAngle = std::numbers::pi_v<float> / 2.F;
         Render::SWindowRenderPresentation workspacePresentation;
 
         // internal

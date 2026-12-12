@@ -124,11 +124,15 @@ void CShader::getUniformLocations() {
     auto getUniform = [this](const GLchar* name) { return glGetUniformLocation(m_program, name); };
     auto getAttrib  = [this](const GLchar* name) { return glGetAttribLocation(m_program, name); };
 
-    m_uniformLocations[SHADER_PROJ]        = getUniform("proj");
-    m_uniformLocations[SHADER_COLOR]       = getUniform("color");
-    m_uniformLocations[SHADER_COLOR_SRGB]  = getUniform("colorSRGB");
-    m_uniformLocations[SHADER_ALPHA_MATTE] = getUniform("texMatte");
-    m_uniformLocations[SHADER_TEX_TYPE]    = getUniform("texType");
+    m_uniformLocations[SHADER_PROJ]             = getUniform("proj");
+    m_uniformLocations[SHADER_COLOR]            = getUniform("color");
+    m_uniformLocations[SHADER_COLOR_SRGB]       = getUniform("colorSRGB");
+    m_uniformLocations[SHADER_COLOR2]           = getUniform("color2");
+    m_uniformLocations[SHADER_COLOR2_SRGB]      = getUniform("color2SRGB");
+    m_uniformLocations[SHADER_GRADIENT_ENABLED] = getUniform("gradientEnabled");
+    m_uniformLocations[SHADER_GRADIENT_ANGLE]   = getUniform("gradientAngle");
+    m_uniformLocations[SHADER_ALPHA_MATTE]      = getUniform("texMatte");
+    m_uniformLocations[SHADER_TEX_TYPE]         = getUniform("texType");
 
     // shader has #include "CM.glsl"
     m_uniformLocations[SHADER_SRC_TF_RANGE]         = getUniform("srcTFRange");

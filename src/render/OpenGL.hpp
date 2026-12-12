@@ -13,6 +13,7 @@
 #include <GLES3/gl32.h>
 #include <cstdint>
 #include <list>
+#include <numbers>
 #include <optional>
 #include <string>
 #include <map>
@@ -160,6 +161,8 @@ namespace Render::GL {
             bool                              xray          = false;
             std::optional<CBox>               blurPatternBox;
             PHLWINDOWREF                      blurOwner;
+            std::optional<CHyprColor>         gradientTo;
+            float                             gradientAngle = std::numbers::pi_v<float> / 2.F;
             Render::SWindowRenderPresentation workspacePresentation;
         };
 
