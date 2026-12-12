@@ -12,6 +12,8 @@ void Config::Values::appendForkValues(std::vector<SP<IValue>>& values) {
     values.emplace_back(makeConfigValue<Bool>("decoration:titlebar:enabled", "enable CDE-like window title bars", false, {.refresh = Supplementary::REFRESH_WINDOW_STATES}));
     values.emplace_back(
         makeConfigValue<Int>("decoration:titlebar:height", "height of the title bar in layout px", 20, {.min = 8, .max = 100, .refresh = Supplementary::REFRESH_WINDOW_STATES}));
+    values.emplace_back(makeConfigValue<Int>("decoration:titlebar:shine", "percentage to blend the top of the title bar toward white for a subtle vertical shine. 0 disables it.",
+                                             15, {.min = 0, .max = 100, .refresh = Supplementary::REFRESH_WINDOW_STATES}));
     values.emplace_back(makeConfigValue<String>("decoration:titlebar:font_family", "font used to display title bar titles. Empty uses misc:font_family.", "[[EMPTY]]",
                                                 {.refresh = Supplementary::REFRESH_WINDOW_STATES}));
     values.emplace_back(

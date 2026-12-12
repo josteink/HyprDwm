@@ -11,6 +11,10 @@ static double shadeByte(double byte, bool lightSide) {
     return lightSide ? byte + std::floor((255.0 - byte) * 0.5) : std::floor(byte * 0.5);
 }
 
+static double lightenByte(double byte, double amount) {
+    return byte + std::floor((255.0 - byte) * std::clamp(amount, 0.0, 1.0));
+}
+
 static double rampByte(double byte, int step) {
     if (step <= 0)
         return byte + std::floor((255.0 - byte) * 0.55);
@@ -31,6 +35,14 @@ CHyprColor Motif::shade(const CHyprColor& face, bool lightSide) {
     const auto R = shadeByte(toByte(face.r), lightSide);
     const auto G = shadeByte(toByte(face.g), lightSide);
     const auto B = shadeByte(toByte(face.b), lightSide);
+
+    return CHyprColor(sc<float>(R / 255.0), sc<float>(G / 255.0), sc<float>(B / 255.0), sc<float>(face.a));
+}
+
+CHyprColor Motif::lighten(const CHyprColor& face, float amount) {
+    const auto R = lightenByte(toByte(face.r), amount);
+    const auto G = lightenByte(toByte(face.g), amount);
+    const auto B = lightenByte(toByte(face.b), amount);
 
     return CHyprColor(sc<float>(R / 255.0), sc<float>(G / 255.0), sc<float>(B / 255.0), sc<float>(face.a));
 }

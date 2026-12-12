@@ -38,6 +38,29 @@ TEST(Motif, shadeExtremes) {
     EXPECT_FLOAT_EQ(Motif::shade(BLACK, true).r, 127.0F / 255.0F);
 }
 
+TEST(Motif, lightenBlendsTowardWhite) {
+    const CHyprColor FACE = CHyprColor(0.5F, 0.5F, 0.5F, 0.5F);
+
+    const auto       LIGHT = Motif::lighten(FACE, 0.2F);
+
+    EXPECT_FLOAT_EQ(LIGHT.r, 153.0F / 255.0F);
+    EXPECT_FLOAT_EQ(LIGHT.g, 153.0F / 255.0F);
+    EXPECT_FLOAT_EQ(LIGHT.b, 153.0F / 255.0F);
+    EXPECT_FLOAT_EQ(LIGHT.a, 0.5F);
+}
+
+TEST(Motif, lightenExtremes) {
+    const CHyprColor FACE = CHyprColor(0.5F, 0.5F, 0.5F, 0.5F);
+
+    EXPECT_FLOAT_EQ(Motif::lighten(FACE, 0.F).r, 128.0F / 255.0F);
+
+    const auto WHITE = Motif::lighten(FACE, 1.F);
+    EXPECT_FLOAT_EQ(WHITE.r, 1.F);
+    EXPECT_FLOAT_EQ(WHITE.g, 1.F);
+    EXPECT_FLOAT_EQ(WHITE.b, 1.F);
+    EXPECT_FLOAT_EQ(WHITE.a, 0.5F);
+}
+
 TEST(Motif, rampMatchesShaderRecipe) {
     const CHyprColor FACE = CHyprColor(0.5F, 0.5F, 0.5F, 0.5F);
 

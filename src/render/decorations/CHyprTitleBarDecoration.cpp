@@ -21,6 +21,7 @@
 #include <algorithm>
 #include <cairo/cairo.h>
 #include <cmath>
+#include <vector>
 
 using namespace Render;
 
@@ -253,6 +254,7 @@ void CHyprTitleBarDecoration::draw(Render::CRenderContext& ctx, PHLMONITOR pMoni
         return;
 
     static auto PCLOSEBUTTON  = CConfigValue<Config::BOOL>("decoration:titlebar:close_button");
+    static auto PSHINE        = CConfigValue<Config::INTEGER>("decoration:titlebar:shine");
     static auto PFONTFALLBACK = CConfigValue<Config::STRING>("misc:font_family");
     static auto PFONTFAMILY   = CConfigValue<Config::STRING>("decoration:titlebar:font_family");
     static auto PFONTSIZE     = CConfigValue<Config::INTEGER>("decoration:titlebar:font_size");
@@ -283,13 +285,19 @@ void CHyprTitleBarDecoration::draw(Render::CRenderContext& ctx, PHLMONITOR pMoni
     layoutConfig.minButtonSize = MINBTN;
     layoutConfig.closeButton   = *PCLOSEBUTTON;
 
-    const auto LAYOUT = TitleBar::layout(physical, layoutConfig);
+    const auto  LAYOUT   = TitleBar::layout(physical, layoutConfig);
+    const float SHINE    = std::clamp(*PSHINE / 100.F, 0.F, 1.F);
+    const auto  FACE_TOP = SHINE > 0.F ? Motif::lighten(FACE, SHINE) : FACE;
 
-    auto       faceFill = FACE;
-    faceFill.a *= a;
+    auto        faceStart = FACE_TOP;
+    faceStart.a *= a;
 
     CRectPassElement::SRectData faceData;
-    faceData.color                 = faceFill;
+    faceData.color = faceStart;
+    if (SHINE > 0.F) {
+        faceData.gradientTo = FACE;
+        faceData.gradientTo->a *= a;
+    }
     faceData.box                   = LAYOUT.titleBar;
     faceData.workspacePresentation = presentation;
     g_pHyprRenderer->addPassElement(ctx, makeUnique<CRectPassElement>(faceData));
@@ -298,7 +306,7 @@ void CHyprTitleBarDecoration::draw(Render::CRenderContext& ctx, PHLMONITOR pMoni
     if (LAYOUT.titleBar.w > 2 * BEVELPX && LAYOUT.titleBar.h > 2 * BEVELPX) {
         CBorderPassElement::SBorderData bevelData;
         bevelData.box        = LAYOUT.titleBar.copy().expand(-BEVELPX);
-        bevelData.grad1      = Config::CGradientValueData{FACE};
+        bevelData.grad1      = SHINE > 0.F ? Config::CGradientValueData(std::vector<CHyprColor>{FACE_TOP, FACE}, sc<float>(M_PI_2)) : Config::CGradientValueData{FACE};
         bevelData.borderSize = 2;
         bevelData.bevelMode  = BORDER_BEVEL_PANEL;
         bevelData.round      = 0;
@@ -345,20 +353,26 @@ void CHyprTitleBarDecoration::draw(Render::CRenderContext& ctx, PHLMONITOR pMoni
     if (LAYOUT.closeButton) {
         const bool PRESSED     = m_pressedButton == PRESSED_BUTTON_CLOSE;
         const auto buttonColor = PRESSED ? Motif::ramp(FACE, 5) : FACE;
+        const auto buttonTop   = SHINE > 0.F ? Motif::lighten(buttonColor, SHINE) : buttonColor;
 
-        auto       buttonFill = buttonColor;
+        auto       buttonFill = buttonTop;
         buttonFill.a *= a;
 
         CRectPassElement::SRectData buttonData;
-        buttonData.color                 = buttonFill;
+        buttonData.color = buttonFill;
+        if (SHINE > 0.F) {
+            buttonData.gradientTo = buttonColor;
+            buttonData.gradientTo->a *= a;
+        }
         buttonData.box                   = *LAYOUT.closeButton;
         buttonData.workspacePresentation = presentation;
         g_pHyprRenderer->addPassElement(ctx, makeUnique<CRectPassElement>(buttonData));
 
         if (LAYOUT.closeButton->w > 2 * BEVELPX && LAYOUT.closeButton->h > 2 * BEVELPX) {
             CBorderPassElement::SBorderData buttonBevel;
-            buttonBevel.box        = LAYOUT.closeButton->copy().expand(-BEVELPX);
-            buttonBevel.grad1      = Config::CGradientValueData{FACE};
+            buttonBevel.box = LAYOUT.closeButton->copy().expand(-BEVELPX);
+            buttonBevel.grad1 =
+                SHINE > 0.F ? Config::CGradientValueData(std::vector<CHyprColor>{buttonTop, buttonColor}, sc<float>(M_PI_2)) : Config::CGradientValueData{buttonColor};
             buttonBevel.borderSize = 2;
             buttonBevel.bevelMode  = BORDER_BEVEL_PANEL;
             buttonBevel.round      = 0;
