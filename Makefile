@@ -21,7 +21,8 @@ $(CMAKE_BUILDTYPE_FILE):
 	echo "$(CMAKE_BUILD_TYPE)+$(CMAKE_ARGS)" > "$(CMAKE_BUILDTYPE_FILE)"
 
 # Regenerate when CMake options have changed, then build
-cmake_smartbuild: $(CMAKE_BUILDTYPE_FILE)
+.SECONDEXPANSION:
+cmake_smartbuild: $$(CMAKE_BUILDTYPE_FILE)
 	read lastbuild < "$(CMAKE_BUILDTYPE_FILE)" && test "$$lastbuild" = "$(CMAKE_BUILD_TYPE)+$(CMAKE_ARGS)" || { \
 		echo "$(CMAKE_BUILD_TYPE)+$(CMAKE_ARGS)" > "$(CMAKE_BUILDTYPE_FILE)"; \
 		$(CMAKE_GENERATE_CMD); \
@@ -33,8 +34,11 @@ release: cmake_smartbuild
 # Fork-local fast build: Ninja, Release, coverage disabled. Builds into ./build-ninja.
 dev: CMAKE_BUILD_TYPE := Release
 dev: PREFIX := $(CURDIR)/prefix
-dev: export PKG_CONFIG_PATH := $(CURDIR)/prefix/share/pkgconfig$(if $(PKG_CONFIG_PATH),:$(PKG_CONFIG_PATH))
+dev: export PKG_CONFIG_PATH := $(CURDIR)/prefix/share/pkgconfig:$(CURDIR)/prefix/lib/pkgconfig$(if $(PKG_CONFIG_PATH),:$(PKG_CONFIG_PATH))
+dev: export CCACHE_SLOPPINESS := pch_defines,time_macros
 dev: CMAKE_ARGS += -G Ninja -DWITH_COVERAGE=OFF -DBUILD_TESTING=ON -DWITH_TESTS=ON
+dev: CMAKE_ARGS += -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+dev: CMAKE_ARGS += -DCMAKE_CXX_FLAGS=-fpch-preprocess
 dev: BUILDDIR := ./build-ninja
 dev: cmake_smartbuild
 
