@@ -1255,7 +1255,7 @@ void CHyprOpenGLImpl::renderRectWithDamageInternal(CRenderContext& ctx, const CB
     if (data.gradientTo) {
         const auto PREMULT2 =
             CHyprColor(data.gradientTo->r * data.gradientTo->a, data.gradientTo->g * data.gradientTo->a, data.gradientTo->b * data.gradientTo->a, data.gradientTo->a);
-        const auto CONVERTED2 = g_pHyprRenderer->getConvertedColor(ctx, PREMULT2);
+        const auto CONVERTED2 = Render::renderer()->getConvertedColor(ctx, PREMULT2);
         shader->setUniformFloat4(SHADER_COLOR2, CONVERTED2.r, CONVERTED2.g, CONVERTED2.b, CONVERTED2.a);
         shader->setUniformFloat4(SHADER_COLOR2_SRGB, PREMULT2.r, PREMULT2.g, PREMULT2.b, PREMULT2.a);
         shader->setUniformFloat(SHADER_GRADIENT_ANGLE, data.gradientAngle);

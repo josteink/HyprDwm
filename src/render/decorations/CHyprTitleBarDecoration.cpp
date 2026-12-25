@@ -9,9 +9,10 @@
 #include "../../desktop/state/WindowState.hpp"
 #include "../../desktop/view/window/Window.hpp"
 #include "../../desktop/view/window/WindowPresentation.hpp"
+#include "../../fullscreen/FullscreenController.hpp"
 #include "../../helpers/time/Time.hpp"
-#include "../../managers/fullscreen/FullscreenController.hpp"
-#include "../../managers/input/InputManager.hpp"
+#include "../../input/InputManager.hpp"
+#include "../../output/Damage.hpp"
 #include "../Renderer.hpp"
 #include "../WindowRenderPresentation.hpp"
 #include "../pass/BorderPassElement.hpp"
@@ -139,7 +140,7 @@ CHyprColor CHyprTitleBarDecoration::shadowColor(const CHyprColor& face, const CH
 
 CBox CHyprTitleBarDecoration::assignedBoxGlobal(const Render::SWindowRenderPresentation& presentation) const {
     CBox box = m_assignedGeometry;
-    box.translate(g_pDecorationPositioner->getEdgeDefinedPoint(DECORATION_EDGE_TOP, m_window));
+    box.translate(Render::decorationPositioner()->getEdgeDefinedPoint(DECORATION_EDGE_TOP, m_window));
     box.translate(presentation.workspaceOffset);
 
     return box.round();
@@ -183,10 +184,10 @@ void CHyprTitleBarDecoration::ensureTitleTextures(const std::string& title, bool
     CACHE.textColor   = text;
     CACHE.shadowColor = shadow;
 
-    CACHE.main = g_pHyprRenderer->renderText(title, text, fontSize, false, fontFamily, maxWidth);
+    CACHE.main = Render::renderer()->renderText(title, text, fontSize, false, fontFamily, maxWidth);
 
     if (shadow.a > 0.F)
-        CACHE.shadowTex = g_pHyprRenderer->renderText(title, shadow, fontSize, false, fontFamily, maxWidth);
+        CACHE.shadowTex = Render::renderer()->renderText(title, shadow, fontSize, false, fontFamily, maxWidth);
 }
 
 SP<ITexture> CHyprTitleBarDecoration::ensureCloseGlyph(int size, float scale, const CHyprColor& glyph, const CHyprColor& glyphShadow) {
@@ -242,7 +243,7 @@ SP<ITexture> CHyprTitleBarDecoration::ensureCloseGlyph(int size, float scale, co
     cairo_destroy(CAIRO);
 
     cairo_surface_flush(SURFACE);
-    CACHE.tex = g_pHyprRenderer->createTexture(SURFACE);
+    CACHE.tex = Render::renderer()->createTexture(SURFACE);
     cairo_surface_destroy(SURFACE);
 
     return CACHE.tex;
@@ -259,7 +260,7 @@ void CHyprTitleBarDecoration::draw(Render::CRenderContext& ctx, PHLMONITOR pMoni
     static auto PFONTFAMILY   = CConfigValue<Config::STRING>("decoration:titlebar:font_family");
     static auto PFONTSIZE     = CConfigValue<Config::INTEGER>("decoration:titlebar:font_size");
 
-    if (m_pressedButton != PRESSED_BUTTON_NONE && !g_pInputManager->hasHeldButtons())
+    if (m_pressedButton != PRESSED_BUTTON_NONE && !Input::mgr()->hasHeldButtons())
         m_pressedButton = PRESSED_BUTTON_NONE;
 
     const bool ACTIVE = Desktop::focusState()->window() == PWINDOW;
@@ -300,7 +301,7 @@ void CHyprTitleBarDecoration::draw(Render::CRenderContext& ctx, PHLMONITOR pMoni
     }
     faceData.box                   = LAYOUT.titleBar;
     faceData.workspacePresentation = presentation;
-    g_pHyprRenderer->addPassElement(ctx, makeUnique<CRectPassElement>(faceData));
+    Render::IHyprRenderer::addPassElement(ctx, makeUnique<CRectPassElement>(faceData));
 
     // Raised title panel: two logical pixels, matching the frame's inner bevel.
     if (LAYOUT.titleBar.w > 2 * BEVELPX && LAYOUT.titleBar.h > 2 * BEVELPX) {
@@ -313,7 +314,7 @@ void CHyprTitleBarDecoration::draw(Render::CRenderContext& ctx, PHLMONITOR pMoni
         bevelData.outerRound = 0;
         bevelData.a          = a;
         bevelData.window     = PWINDOW;
-        g_pHyprRenderer->addPassElement(ctx, makeUnique<CBorderPassElement>(bevelData));
+        Render::IHyprRenderer::addPassElement(ctx, makeUnique<CBorderPassElement>(bevelData));
     }
 
     const auto TITLE = PWINDOW->metadata().title();
@@ -337,7 +338,7 @@ void CHyprTitleBarDecoration::draw(Render::CRenderContext& ctx, PHLMONITOR pMoni
                 shadowData.a                     = a;
                 shadowData.clipRegion            = CRegion{LAYOUT.textArea};
                 shadowData.workspacePresentation = presentation;
-                g_pHyprRenderer->addPassElement(ctx, makeUnique<CTexPassElement>(shadowData));
+                Render::IHyprRenderer::addPassElement(ctx, makeUnique<CTexPassElement>(shadowData));
             }
 
             CTexPassElement::SRenderData titleData;
@@ -346,7 +347,7 @@ void CHyprTitleBarDecoration::draw(Render::CRenderContext& ctx, PHLMONITOR pMoni
             titleData.a                     = a;
             titleData.clipRegion            = CRegion{LAYOUT.textArea};
             titleData.workspacePresentation = presentation;
-            g_pHyprRenderer->addPassElement(ctx, makeUnique<CTexPassElement>(titleData));
+            Render::IHyprRenderer::addPassElement(ctx, makeUnique<CTexPassElement>(titleData));
         }
     }
 
@@ -366,7 +367,7 @@ void CHyprTitleBarDecoration::draw(Render::CRenderContext& ctx, PHLMONITOR pMoni
         }
         buttonData.box                   = *LAYOUT.closeButton;
         buttonData.workspacePresentation = presentation;
-        g_pHyprRenderer->addPassElement(ctx, makeUnique<CRectPassElement>(buttonData));
+        Render::IHyprRenderer::addPassElement(ctx, makeUnique<CRectPassElement>(buttonData));
 
         if (LAYOUT.closeButton->w > 2 * BEVELPX && LAYOUT.closeButton->h > 2 * BEVELPX) {
             CBorderPassElement::SBorderData buttonBevel;
@@ -379,7 +380,7 @@ void CHyprTitleBarDecoration::draw(Render::CRenderContext& ctx, PHLMONITOR pMoni
             buttonBevel.outerRound = 0;
             buttonBevel.a          = a;
             buttonBevel.window     = PWINDOW;
-            g_pHyprRenderer->addPassElement(ctx, makeUnique<CBorderPassElement>(buttonBevel));
+            Render::IHyprRenderer::addPassElement(ctx, makeUnique<CBorderPassElement>(buttonBevel));
         }
 
         const auto TEX = ensureCloseGlyph(sc<int>(LAYOUT.closeButton->w), SCALE, TEXT, SHADOW);
@@ -389,7 +390,7 @@ void CHyprTitleBarDecoration::draw(Render::CRenderContext& ctx, PHLMONITOR pMoni
             closeData.box                   = *LAYOUT.closeButton;
             closeData.a                     = a;
             closeData.workspacePresentation = presentation;
-            g_pHyprRenderer->addPassElement(ctx, makeUnique<CTexPassElement>(closeData));
+            Render::IHyprRenderer::addPassElement(ctx, makeUnique<CTexPassElement>(closeData));
         }
     }
 
@@ -399,7 +400,7 @@ void CHyprTitleBarDecoration::draw(Render::CRenderContext& ctx, PHLMONITOR pMoni
         separatorData.color                 = CHyprColor(0.F, 0.F, 0.F, a);
         separatorData.box                   = LAYOUT.separator;
         separatorData.workspacePresentation = presentation;
-        g_pHyprRenderer->addPassElement(ctx, makeUnique<CRectPassElement>(separatorData));
+        Render::IHyprRenderer::addPassElement(ctx, makeUnique<CRectPassElement>(separatorData));
     }
 }
 
@@ -472,7 +473,7 @@ void CHyprTitleBarDecoration::updateWindow(PHLWINDOW) {
     if (HEIGHT != m_lastHeight) {
         damageEntire();
         m_lastHeight = HEIGHT;
-        g_pDecorationPositioner->repositionDeco(this);
+        Render::decorationPositioner()->repositionDeco(this);
     }
 
     const auto& TITLE = PWINDOW->metadata().title();
@@ -511,7 +512,7 @@ void CHyprTitleBarDecoration::damageEntire() {
         return;
 
     box.translate(PWINDOW->presentation().floatingOffset());
-    g_pHyprRenderer->damageBox(box.expand(2));
+    Monitor::Damage::box(box.expand(2));
 }
 
 eDecorationType CHyprTitleBarDecoration::getDecorationType() {

@@ -3,7 +3,7 @@
 #include "../../desktop/view/window/WindowPresentation.hpp"
 #include "../../layout/target/Target.hpp"
 #include "../../event/EventBus.hpp"
-#include "../../managers/fullscreen/FullscreenController.hpp"
+#include "../../fullscreen/FullscreenController.hpp"
 
 using namespace Render;
 
@@ -288,15 +288,13 @@ void CDecorationPositioner::onWindowUpdate(PHLWINDOW pWindow) {
         // Maximized/fullscreen windows normally ignore layout recalculations after the FS
         // handler has positioned them. A decoration changing the reserved area still has
         // to be applied, otherwise the client keeps its old size until the FS state changes.
-        const bool WASPOSQUEUED = Fullscreen::controller()->m_windowPosSettingQueued;
-        const bool ISFS         = Fullscreen::controller()->getFullscreenModes(pWindow).internal != Fullscreen::FSMODE_NONE;
+        const bool ISFS = Fullscreen::controller()->getFullscreenModes(pWindow).internal != Fullscreen::FSMODE_NONE;
 
-        if (ISFS)
-            Fullscreen::controller()->m_windowPosSettingQueued = true;
-
-        pWindow->layoutTarget()->recalc();
-
-        Fullscreen::controller()->m_windowPosSettingQueued = WASPOSQUEUED;
+        if (ISFS) {
+            const auto ALLOW = Fullscreen::controller()->allowWindowPosSetting();
+            pWindow->layoutTarget()->recalc();
+        } else
+            pWindow->layoutTarget()->recalc();
     }
 
     // update cached decoration extents for getWindowDecorationExtents
